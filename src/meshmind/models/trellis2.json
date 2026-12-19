@@ -1,0 +1,18 @@
+{
+  "id": "trellis2",
+  "stage": "image_to_3d",
+  "model": "TRELLIS.2",
+  "model_revision": "UNPINNED",
+  "ai_generated": true,
+  "requires_gpu": true,
+  "min_vram_mb": 24000,
+  "max_resolution": 1024,
+  "license_status": "review-pending",
+  "license_review_id": null,
+  "environment": "separate CUDA/PyTorch venv on the Linux GPU worker (see docs/real-model-worker.md)",
+  "weights": [
+    {"path": "trellis2/pipeline.json", "sha256": null, "bytes": null},
+    {"path": "trellis2/ckpts.safetensors", "sha256": null, "bytes": null}
+  ],
+  "notes": "Candidate image-to-3D model from plan S01. The upstream authors state a Linux NVIDIA GPU with at least 24 GB. Blocked until pinned and cleared."
+}

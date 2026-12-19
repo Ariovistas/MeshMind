@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff>=0.5"
+      - run: ruff check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Demo (every stage end to end)
+        run: meshmind --workspace "$RUNNER_TEMP/ws" demo --out "$RUNNER_TEMP/demo" --samples 500
+      - name: Evaluation subset
+        run: meshmind evaluate --props crate,barrel,table --samples 400 --out "$RUNNER_TEMP/eval"
+      - name: Studio smoke test
+        run: |
+          meshmind --workspace "$RUNNER_TEMP/studio" serve --port 8765 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/v1/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8765/ | grep -q 'id="view"'
+          # Requests addressed to another host name are refused.
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:8765/v1/health)" = "400"
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: demo-output
+          path: |
+            ${{ runner.temp }}/demo/*.png
+            ${{ runner.temp }}/demo/summary.json
+            ${{ runner.temp }}/eval
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t meshmind:ci .
+      - name: Container health
+        run: |
+          docker run -d --name mm -p 127.0.0.1:8765:8765 meshmind:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/v1/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8765/v1/health
+          docker logs mm

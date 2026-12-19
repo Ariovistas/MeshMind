@@ -1,0 +1,17 @@
+{
+  "id": "flux1-schnell",
+  "stage": "concept",
+  "model": "black-forest-labs/FLUX.1-schnell",
+  "model_revision": "UNPINNED",
+  "ai_generated": true,
+  "requires_gpu": true,
+  "min_vram_mb": 16000,
+  "max_resolution": 1024,
+  "license_status": "review-pending",
+  "license_review_id": null,
+  "environment": "separate Diffusers venv on the Linux GPU worker (see docs/real-model-worker.md)",
+  "weights": [
+    {"path": "flux1-schnell.safetensors", "sha256": null, "bytes": null}
+  ],
+  "notes": "Candidate text-to-image model from plan S01. Blocked until the revision, weight digests and license review are recorded by the operator (plan W1/W2, experiment E01)."
+}

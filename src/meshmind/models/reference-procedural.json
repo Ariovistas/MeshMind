@@ -1,0 +1,15 @@
+{
+  "id": "reference-procedural",
+  "stage": "image_to_3d",
+  "model": "reference-procedural",
+  "model_revision": "procedural-v2",
+  "ai_generated": false,
+  "requires_gpu": false,
+  "min_vram_mb": 0,
+  "max_resolution": 512,
+  "license_status": "test-only",
+  "license_review_id": "LR-000-test-fixture",
+  "environment": "meshmind CPU package (same process)",
+  "weights": [],
+  "notes": "Procedural stand-in used by the reference worker. Not AI. Always available so the pipeline can be exercised without a GPU."
+}

@@ -1,0 +1,25 @@
+# docker compose up --build   ->   open http://localhost:8765/
+# The studio prints its session token in the logs; the page picks it up by itself.
+services:
+  studio:
+    build: .
+    image: meshmind:1.0.0
+    ports:
+      # Loopback only. The API also refuses requests whose Host header is not localhost / 127.0.0.1.
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - meshmind-data:/data
+    restart: unless-stopped
+
+  # One-off: seed the shared volume with the demo project, then exit.
+  #   docker compose run --rm seed
+  seed:
+    build: .
+    image: meshmind:1.0.0
+    profiles: ["tools"]
+    volumes:
+      - meshmind-data:/data
+    command: ["python", "/app/examples/seed_showcase.py", "/data"]
+
+volumes:
+  meshmind-data:

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="meshmind-token" content="__MESHMIND_TOKEN__">
+<title>MeshMind studio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><h1>MeshMind</h1><span class="tag">local studio</span></div>
+  <p class="sub">Concept, reconstruct, repair, optimize, review and export static 3D props. Nothing leaves this machine.</p>
+  <div class="health"><span id="health" class="pill">checking…</span></div>
+</header>
+<main class="layout">
+  <aside class="left" aria-label="Projects and assets">
+    <section>
+      <div class="section-head"><h2>Projects</h2><button class="ghost small" id="project-menu" title="Rename or archive the selected project">⋯</button></div>
+      <ul id="projects" class="list" role="listbox" aria-label="Projects"></ul>
+      <form id="new-project" class="inline">
+        <input name="name" required maxlength="120" placeholder="Name" aria-label="New project name">
+        <select name="profile" aria-label="Budget profile"><option>lowpoly-prop</option><option>mobile-prop</option></select>
+        <button>Add</button>
+      </form>
+    </section>
+    <section>
+      <div class="section-head"><h2>Assets</h2><button class="ghost small" id="asset-menu" title="Rename or archive the selected asset">⋯</button></div>
+      <ul id="assets" class="list" role="listbox" aria-label="Assets"></ul>
+    </section>
+    <section class="create">
+      <h2>Create</h2>
+      <div class="tabs" role="tablist" data-group="create">
+        <button role="tab" data-tab="concept" class="on">Concept</button>
+        <button role="tab" data-tab="reference">Reference</button>
+        <button role="tab" data-tab="procedural">Procedural</button>
+        <button role="tab" data-tab="import">Import</button>
+      </div>
+      <form id="concept-form" class="pane" data-pane="concept">
+        <label>Brief <input name="brief" required maxlength="200" placeholder="a weathered treasure chest"></label>
+        <label>Style <select name="style" class="style-select"></select></label>
+        <label>Concept model <select name="model" class="model-select" data-stage="concept"></select></label>
+        <button class="primary">Make 4 concepts</button>
+        <p class="hint">The reference adapter is procedural, not AI. Real models stay blocked until their weights, licence and GPU checks pass.</p>
+      </form>
+      <form id="reference-form" class="pane" data-pane="reference" hidden>
+        <label>Image (PNG or JPEG) <input type="file" name="file" accept="image/png,image/jpeg" required></label>
+        <label>What is it? <input name="brief" required maxlength="200" placeholder="a stone pedestal"></label>
+        <label>Rights <select name="rights"><option>owned</option><option>licensed</option><option>public-domain</option></select></label>
+        <button class="primary">Import reference</button>
+        <p class="hint">The image is sniffed, size-bounded, re-encoded and stripped of metadata before it is stored.</p>
+      </form>
+      <form id="generate-form" class="pane" data-pane="procedural" hidden>
+        <label>Brief <input name="brief" maxlength="200" placeholder="a red barrel"></label>
+        <label>Seed <input name="seed" type="number" value="1" min="0" max="99999"></label>
+        <button class="primary">Generate</button>
+      </form>
+      <form id="import-form" class="pane" data-pane="import" hidden>
+        <label>Start from fixture <select name="fixture">
+          <option value="">— upload a GLB below —</option><option value="crate">crate</option><option value="barrel">barrel</option>
+          <option value="rock">rock</option><option value="open_sheet">open sheet (defect)</option><option value="flipped">flipped faces (defect)</option><option value="intersecting_shells">intersecting shells (defect)</option><option value="mirrored_crate">mirrored crate (defect)</option></select></label>
+        <label>…or a .glb file <input type="file" name="file" accept=".glb,model/gltf-binary"></label>
+        <label>Rights <select name="rights"><option>owned</option><option>licensed</option><option>public-domain</option></select></label>
+        <button class="primary">Add asset</button>
+      </form>
+    </section>
+  </aside>
+
+  <section class="stage" aria-label="Viewport">
+    <div class="viewbar">
+      <span id="rev-label" class="rev-label">No revision selected</span>
+      <span class="spacer"></span>
+      <label>Mesh <select id="role"></select></label>
+      <div class="seg" role="radiogroup" aria-label="Shading">
+        <button data-mode="shaded" class="on">Shaded</button><button data-mode="albedo">Albedo</button>
+        <button data-mode="normals">Normals</button><button data-mode="uv">UV</button>
+      </div>
+      <label><input type="checkbox" id="wire"> Wire</label>
+      <label><input type="checkbox" id="tex" checked> Texture</label>
+      <button class="ghost small" id="reset-view" title="Reset camera (0)">Reset</button>
+    </div>
+    <div class="viewport">
+      <canvas id="view" tabindex="0" aria-label="3D preview of the selected mesh. Drag or use arrow keys to orbit, scroll or +/- to zoom."></canvas>
+      <div id="concept-picker" class="overlay" hidden>
+        <h3>Pick a concept to reconstruct</h3>
+        <div id="concept-grid" class="concept-grid"></div>
+      </div>
+      <div id="empty" class="overlay empty"><p>Pick an asset, or make concepts from a brief on the left.</p></div>
+      <div id="mesh-stats" class="hud"></div>
+    </div>
+    <div class="actions" id="actions">
+      <button id="act-reconstruct" disabled>Reconstruct</button>
+      <button id="act-repair" disabled>Repair</button>
+      <label class="combo"><select id="style-variant" class="style-select" aria-label="Style for variant"></select><button id="act-variant" disabled>Style variant</button></label>
+      <button id="act-optimize" disabled>Build LODs</button>
+      <button id="act-pipeline" disabled title="Repair, then build LODs, as one dependent chain">Repair → LODs</button>
+      <span class="spacer"></span>
+      <button id="act-approve" class="good" disabled>Approve</button>
+      <button id="act-reject" disabled>Reject</button>
+      <button id="act-export" class="primary" disabled>Export bundle</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section class="queue">
+      <div class="section-head"><h2>Jobs</h2><span class="muted small" id="events-state">live</span></div>
+      <ol id="jobs" class="jobs"></ol>
+    </section>
+  </section>
+
+  <aside class="right" aria-label="Inspector">
+    <div class="tabs" role="tablist" data-group="inspect">
+      <button role="tab" data-tab="report" class="on">Report</button>
+      <button role="tab" data-tab="checks">Checks</button>
+      <button role="tab" data-tab="materials">Materials</button>
+      <button role="tab" data-tab="views">Views</button>
+      <button role="tab" data-tab="history">History</button>
+      <button role="tab" data-tab="system">System</button>
+    </div>
+    <div class="pane" data-pane="report" id="pane-report"><p class="muted">Pick a revision.</p></div>
+    <div class="pane" data-pane="checks" id="pane-checks" hidden></div>
+    <div class="pane" data-pane="materials" id="pane-materials" hidden></div>
+    <div class="pane" data-pane="views" id="pane-views" hidden></div>
+    <div class="pane" data-pane="history" id="pane-history" hidden></div>
+    <div class="pane" data-pane="system" id="pane-system" hidden></div>
+  </aside>
+</main>
+<dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+<script src="/static/api.js"></script>
+<script src="/static/viewer.js"></script>
+<script src="/static/panels.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

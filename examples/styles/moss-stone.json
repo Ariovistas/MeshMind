@@ -1,0 +1,7 @@
+{
+  "description": "Damp green stone for dungeon props.",
+  "prompt_suffix": "mossy stone, damp, soft cave light",
+  "tint": [0.78, 0.9, 0.74],
+  "roughness_bias": 0.2,
+  "metallic_bias": 0.0
+}

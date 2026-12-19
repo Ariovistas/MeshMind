@@ -1,0 +1,17 @@
+{
+  "id": "local-trellis-test",
+  "stage": "image_to_3d",
+  "model": "TRELLIS.2",
+  "model_revision": "example-revision-not-real",
+  "ai_generated": true,
+  "requires_gpu": true,
+  "min_vram_mb": 24000,
+  "max_resolution": 1024,
+  "license_status": "review-pending",
+  "license_review_id": null,
+  "environment": "separate CUDA/PyTorch venv on the GPU worker",
+  "weights": [
+    {"path": "trellis2/pipeline.json", "sha256": null, "bytes": null}
+  ],
+  "notes": "Example operator profile. Copy to <workspace>/models/, fill in the real revision, digests and licence review, and it becomes eligible for admission. As written it stays blocked."
+}
