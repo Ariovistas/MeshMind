@@ -27,6 +27,7 @@ def test_fsck_finds_a_corrupted_object(filled):
     obj = next(p for p in ws.objects.rglob("*") if p.is_file())
     data = bytearray(obj.read_bytes())
     data[len(data) // 2] ^= 0xFF
+    obj.chmod(0o644)  # objects are stored read-only; simulate on-disk corruption
     obj.write_bytes(bytes(data))
     r = ops.fsck(ws)
     assert not r["ok"] and r["problems"]
